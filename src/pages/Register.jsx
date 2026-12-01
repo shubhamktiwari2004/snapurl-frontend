@@ -1,12 +1,15 @@
 
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
 import "../Auth.css";
 
 function Register() {
+  const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -16,6 +19,7 @@ function Register() {
   });
 
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
 
   const handleChange = (e) => {
     setFormData({
@@ -24,37 +28,76 @@ function Register() {
     });
 
     setMessage("");
+    setMessageType("");
   };
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
+
     setMessage("");
+    setMessageType("");
 
     if (formData.password !== formData.confirmPassword) {
       setMessage("Passwords do not match.");
+      setMessageType("error");
       return;
     }
 
-    setMessage(
-      "Registration form is ready. Backend integration is pending."
-    );
+    if (formData.password.length < 8) {
+      setMessage("Password must contain at least 8 characters.");
+      setMessageType("error");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response = await fetch("http://localhost:8081/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: formData.fullName,
+          email: formData.email,
+          password: formData.password
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Registration failed.");
+      }
+
+      setMessage("Account created successfully! Redirecting to login...");
+      setMessageType("success");
+
+      setTimeout(() => {
+        navigate("/login");
+      }, 1500);
+
+    } catch (error) {
+      setMessage(
+        error.message || "Unable to connect to the server. Please try again."
+      );
+      setMessageType("error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <AuthLayout subtitle="Create your account">
-
       <div className="auth-card register-card">
-
         <div className="auth-card-heading">
           <h2>Get started with SnapURL</h2>
           <p>Create an account and start shortening your links.</p>
         </div>
 
         <form onSubmit={handleRegister} className="auth-form">
-
           <div className="form-group">
             <label htmlFor="fullName">Full name</label>
-
             <input
               id="fullName"
               name="fullName"
@@ -69,7 +112,6 @@ function Register() {
 
           <div className="form-group">
             <label htmlFor="registerEmail">Email address</label>
-
             <input
               id="registerEmail"
               name="email"
@@ -84,7 +126,6 @@ function Register() {
 
           <div className="form-group">
             <label htmlFor="registerPassword">Password</label>
-
             <div className="password-input-wrapper">
               <input
                 id="registerPassword"
@@ -114,7 +155,6 @@ function Register() {
 
           <div className="form-group">
             <label htmlFor="confirmPassword">Confirm password</label>
-
             <div className="password-input-wrapper">
               <input
                 id="confirmPassword"
@@ -141,14 +181,19 @@ function Register() {
           </div>
 
           {message && (
-            <div className="auth-message">{message}</div>
+            <div className={`auth-message ${messageType}`}>
+              {message}
+            </div>
           )}
 
-          <button type="submit" className="auth-submit">
-            Create Account
-            <span>→</span>
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading}
+          >
+            {loading ? "Creating Account..." : "Create Account"}
+            {!loading && <span>→</span>}
           </button>
-
         </form>
 
         <div className="auth-divider">
@@ -159,14 +204,11 @@ function Register() {
           Already have an account?
           <Link to="/login"> Login instead</Link>
         </p>
-
       </div>
 
       <div className="auth-trust">
-        <span>✓</span>
-        Simple. Fast. Reliable.
+        <span>✓</span>Simple. Fast. Reliable.
       </div>
-
     </AuthLayout>
   );
 }

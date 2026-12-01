@@ -1,41 +1,127 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "../components/DashboardLayout";
+
+const API_BASE = "http://snapurl.com:8081";
 
 function MyLinks() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [copiedId, setCopiedId] = useState(null);
 
-  // Temporary demonstration data.
-  // We will replace this with your Spring Boot API response.
-  const [links] = useState([
-    {
-      id: 1,
-      shortCode: "abc12",
-      shortUrl: "http://snapurl.com:8081/abc12",
-      originalUrl: "https://www.google.com/search?q=spring+boot+tutorial",
-      createdAt: "Nov 12, 2026",
-      clicks: 24,
-    },
-    {
-      id: 2,
-      shortCode: "xy789",
-      shortUrl: "http://snapurl.com:8081/xy789",
-      originalUrl: "https://github.com/",
-      createdAt: "Nov 11, 2026",
-      clicks: 12,
-    },
-    {
-      id: 3,
-      shortCode: "pq456",
-      shortUrl: "http://snapurl.com:8081/pq456",
-      originalUrl: "https://docs.spring.io/spring-boot/index.html",
-      createdAt: "Nov 10, 2026",
-      clicks: 8,
-    },
-  ]);
+  const [links, setLinks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetchMyLinks();
+  }, []);
+
+  const fetchMyLinks = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      // Read JWT from the same storage used by Login.jsx
+      const token =
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Please log in to view your links.");
+      }
+
+      const response = await fetch(`${API_BASE}/api/v1/my-urls`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to fetch your links."
+        );
+      }
+
+      // Handle common API response formats
+      const urlList = Array.isArray(data)
+        ? data
+        : data.urls ||
+          data.links ||
+          data.userUrls ||
+          data.content ||
+          data.data ||
+          [];
+
+      if (!Array.isArray(urlList)) {
+        throw new Error("Unexpected response format from server.");
+      }
+
+      const formattedLinks = urlList.map((item, index) => {
+        const shortCode =
+          item.shortCode ||
+          item.short_code ||
+          item.code ||
+          "";
+
+        const shortUrl =
+          item.shortUrl ||
+          item.shortenedUrl ||
+          item.shortenedURL ||
+          item.shortLink ||
+          (shortCode ? `${API_BASE}/${shortCode}` : "");
+
+        const originalUrl =
+          item.originalUrl ||
+          item.originalURL ||
+          item.longUrl ||
+          item.originalLink ||
+          "";
+
+        const rawDate =
+          item.createdAt ||
+          item.createdDate ||
+          item.creationDate ||
+          item.createdOn;
+
+        const createdAt = rawDate
+          ? new Date(rawDate).toLocaleDateString("en-IN", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric"
+            })
+          : "Date unavailable";
+
+        return {
+          id: item.id || item.urlId || item.url_id || shortCode || index,
+          shortCode,
+          shortUrl,
+          originalUrl,
+          createdAt,
+          clicks: Number(
+            item.clicks ??
+            item.clickCount ??
+            item.totalClicks ??
+            0
+          )
+        };
+      });
+
+      setLinks(formattedLinks);
+
+    } catch (err) {
+      console.error("My Links API Error:", err);
+      setError(err.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredLinks = links.filter((link) => {
     const matchesSearch =
@@ -87,7 +173,6 @@ function MyLinks() {
 
         {/* Search and Controls */}
         <section className="links-toolbar">
-
           <div className="links-search">
             <span>⌕</span>
             <input
@@ -121,7 +206,6 @@ function MyLinks() {
               </select>
             </div>
           </div>
-
         </section>
 
         {/* Links Heading */}
@@ -137,12 +221,29 @@ function MyLinks() {
         {/* Links List */}
         <section className="links-list">
 
-          {filteredLinks.length > 0 ? (
+          {loading ? (
+            <div className="my-links-empty">
+              <h3>Loading your links...</h3>
+              <p>Please wait while we fetch your URLs.</p>
+            </div>
+
+          ) : error ? (
+            <div className="my-links-empty">
+              <h3>Unable to load links</h3>
+              <p>{error}</p>
+              <button
+                className="reset-filter-button"
+                onClick={fetchMyLinks}
+              >
+                Try Again
+              </button>
+            </div>
+
+          ) : filteredLinks.length > 0 ? (
             filteredLinks.map((link) => (
               <article className="link-card" key={link.id}>
 
                 <div className="link-card-main">
-
                   <div className="link-card-icon">
                     ↗
                   </div>
@@ -168,7 +269,10 @@ function MyLinks() {
                       </button>
                     </div>
 
-                    <p className="link-original-url" title={link.originalUrl}>
+                    <p
+                      className="link-original-url"
+                      title={link.originalUrl}
+                    >
                       {link.originalUrl}
                     </p>
 
@@ -185,11 +289,9 @@ function MyLinks() {
                     </div>
 
                   </div>
-
                 </div>
 
                 <div className="link-card-actions">
-
                   <button
                     type="button"
                     className="open-link-button"
@@ -205,19 +307,21 @@ function MyLinks() {
                   >
                     Details →
                   </Link>
-
                 </div>
 
               </article>
             ))
+
           ) : (
             <div className="my-links-empty">
               <div className="empty-link-icon">↗</div>
+
               <h3>
                 {search || filter !== "all"
                   ? "No matching links found"
                   : "No links created yet"}
               </h3>
+
               <p>
                 {search || filter !== "all"
                   ? "Try changing your search or filter."
@@ -239,7 +343,6 @@ function MyLinks() {
           )}
 
         </section>
-
       </div>
     </DashboardLayout>
   );

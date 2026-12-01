@@ -1,13 +1,18 @@
+
 import React, { useState } from "react";
 import "../App.css";
+
+const API_URL = "http://localhost:8081/api/v1/urls";
 
 function Landing() {
   const [url, setUrl] = useState("");
   const [shortUrl, setShortUrl] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleShorten = (e) => {
+  const handleShorten = async (e) => {
     e.preventDefault();
+
     setError("");
     setShortUrl("");
 
@@ -24,9 +29,44 @@ function Landing() {
 
     try {
       new URL(formattedUrl);
-      setError("Frontend is ready! Backend API integration is coming next.");
     } catch {
       setError("Please enter a valid URL.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          originalUrl: formattedUrl
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to shorten this URL."
+        );
+      }
+
+      setShortUrl(data.shortUrl);
+
+    } catch (err) {
+      console.error("Landing URL Shortening Error:", err);
+
+      setError(
+        err.message ||
+        "Unable to connect to the server. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -41,6 +81,7 @@ function Landing() {
 
   return (
     <div className="app">
+
       {/* Navigation */}
       <nav className="navbar">
         <a href="/" className="brand">
@@ -78,6 +119,7 @@ function Landing() {
       {/* Hero Section */}
       <main className="hero">
         <div className="hero-content">
+
           <div className="hero-badge">
             Simple. Fast. Reliable.
           </div>
@@ -90,6 +132,7 @@ function Landing() {
 
           {/* URL Shortener */}
           <form className="shortener-card" onSubmit={handleShorten}>
+
             <div className="input-wrapper">
               <input
                 type="text"
@@ -101,35 +144,56 @@ function Landing() {
                   setShortUrl("");
                 }}
                 aria-label="Long URL"
+                required
               />
             </div>
 
-            <button type="submit" className="shorten-button">
-              Shorten URL
-              <span>→</span>
+            <button
+              type="submit"
+              className="shorten-button"
+              disabled={loading}
+            >
+              {loading ? "Shortening..." : "Shorten URL"}
+              {!loading && <span>→</span>}
             </button>
 
             {error && (
-              <p className="feedback-message">{error}</p>
+              <p className="feedback-message" role="alert">
+                {error}
+              </p>
             )}
 
             {shortUrl && (
               <div className="result-box">
-                <span>{shortUrl}</span>
-                <button type="button" onClick={handleCopy}>
+                <a
+                  href={shortUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ overflowWrap: "anywhere" }}
+                >
+                  {shortUrl}
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                >
                   Copy
                 </button>
               </div>
             )}
+
           </form>
 
           <p className="helper-text">
             No complicated setup. Just paste and shorten.
           </p>
+
         </div>
 
         {/* Features */}
         <section className="features">
+
           <div className="feature-item">
             <div className="feature-icon">
               <span>ϟ</span>
@@ -150,13 +214,17 @@ function Landing() {
             </div>
             <h3>Trackable</h3>
           </div>
+
         </section>
       </main>
 
       {/* Footer */}
       <footer className="footer">
-        <p>© {new Date().getFullYear()} SnapURL. All rights reserved.</p>
+        <p>
+          © {new Date().getFullYear()} SnapURL. All rights reserved.
+        </p>
       </footer>
+
     </div>
   );
 }
