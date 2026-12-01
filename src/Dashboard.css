@@ -133,14 +133,21 @@
 }
 
 .sidebar-bottom {
-  margin-top: auto;
-  border-top: 1px solid #e5e5e5;
-  padding: 20px 7px 5px;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
+.sidebar-bottom .sidebar-user-avatar {
+  flex: 0 0 36px;
+}
+.sidebar-bottom .sidebar-user-info {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
 .sidebar-user-avatar {
   width: 37px;
   height: 37px;
@@ -546,58 +553,29 @@
 
 
 /* SnapURL Sidebar Branding */
+
+/* SnapURL Sidebar Branding */
 .dashboard-sidebar .sidebar-brand {
-    color: #1F2937 !important;
+    color: #1F2937;
+    flex-shrink: 0;
 }
 
 .dashboard-sidebar .sidebar-brand .brand-icon {
-    background: #DCFCE7 !important;
-    color: #15803D !important;
-    border: none !important;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    background: #16a36a;
+    color: #ffffff;
+    border: none;
     border-radius: 12px;
 }
 
 .dashboard-sidebar .sidebar-brand .brand-icon svg {
-    stroke: #15803D !important;
+    width: 26px;
+    height: 26px;
+    stroke: #ffffff;
+    stroke-width: 2.3;
 }
-
-
-/* Sidebar independent scrolling */
-.dashboard-sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100vh;
-    height: 100dvh;
-    overflow-y: auto;
-    overflow-x: hidden;
-    display: flex;
-    flex-direction: column;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
-}
-
-/* Keep account section at the bottom */
-.sidebar-bottom {
-    margin-top: auto;
-    flex-shrink: 0;
-}
-
-/* Optional: subtle scrollbar for Chrome and Edge */
-.dashboard-sidebar::-webkit-scrollbar {
-    width: 5px;
-}
-
-.dashboard-sidebar::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 10px;
-}
-
-.dashboard-sidebar::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-
 
 
 
@@ -1343,3 +1321,132 @@
 }
 
 
+/* =================================
+   FINAL SIDEBAR FIX
+================================= */
+
+/* Keep the sidebar fixed to the screen */
+
+.dashboard-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    width: 270px;
+    min-width: 270px;
+
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+
+/* Make the SnapURL logo more visible */
+.dashboard-sidebar .sidebar-brand {
+    flex-shrink: 0;
+    gap: 12px;
+    font-size: 27px;
+    font-weight: 800;
+    padding: 5px 8px;
+}
+
+.dashboard-sidebar .brand-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 12px;
+    background: #16a36a !important;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dashboard-sidebar .brand-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke: #ffffff !important;
+    stroke-width: 2.3;
+}
+
+/* Keep workspace at the top */
+.sidebar-workspace {
+    flex-shrink: 0;
+}
+
+/* Only navigation should scroll */
+.sidebar-navigation {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+/* Account section always stays visible at the bottom */
+
+.sidebar-bottom {
+    margin-top: auto;
+    flex-shrink: 0;
+
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 14px 7px 8px;
+    border-top: 1px solid #e5e5e5;
+
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    background: #f5f5f5;
+}
+
+
+/* Keep account avatar visible */
+.sidebar-user-avatar {
+    flex-shrink: 0;
+}
+
+/* Make account information readable */
+.sidebar-user-info {
+    min-width: 0;
+    flex: 1;
+}
+
+/* Mobile sidebar should follow the same structure */
+@media (max-width: 650px) {
+    .dashboard-sidebar {
+        overflow: hidden;
+    }
+
+    .sidebar-navigation {
+        overflow-y: auto;
+        min-height: 0;
+    }
+
+    .sidebar-bottom {
+        flex-shrink: 0;
+    }
+}
+
+.sidebar-workspace .workspace-avatar {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-workspace .workspace-info {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
