@@ -2,8 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "../components/DashboardLayout";
+import { apiRequest } from "../api/api";
 
-const API_BASE = "http://snapurl.com:8081";
 
 function MyLinks() {
   const [search, setSearch] = useState("");
@@ -32,22 +32,12 @@ function MyLinks() {
         throw new Error("Please log in to view your links.");
       }
 
-      const response = await fetch(`${API_BASE}/api/v1/my-urls`, {
+      const data = await apiRequest("/api/v1/my-urls", {
         method: "GET",
         headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-          Accept: "application/json"
+          Authorization: `Bearer ${token}`
         }
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Unable to fetch your links."
-        );
-      }
 
       // Handle common API response formats
       const urlList = Array.isArray(data)
@@ -75,8 +65,9 @@ function MyLinks() {
           item.shortenedUrl ||
           item.shortenedURL ||
           item.shortLink ||
-          (shortCode ? `${API_BASE}/${shortCode}` : "");
-
+          
+        (shortCode ? `${import.meta.env.VITE_API_BASE_URL}/${shortCode}` : "");
+        
         const originalUrl =
           item.originalUrl ||
           item.originalURL ||
