@@ -38,7 +38,7 @@ function Landing() {
     try {
       setLoading(true);
 
-      const response = await apiRequest("/api/v1/urls", {
+      const data = await apiRequest("/api/v1/urls", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
