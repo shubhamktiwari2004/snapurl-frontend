@@ -1,1 +1,4 @@
-
+{
+  "name": "snapurl-frontend",
+  "spa_fallback": "/index.html"
+}
