@@ -65,8 +65,6 @@ function Register() {
         })
       });
 
-      const data = await response.json();
-
       setMessage("Account created successfully! Redirecting to login...");
       setMessageType("success");
 
