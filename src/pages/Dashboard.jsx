@@ -2,9 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "../components/DashboardLayout";
-
-const API_URL = "http://localhost:8081/api/v1/urls";
-const STATS_API_URL = "http://localhost:8081/api/v1/dashboard/stats";
+import { apiRequest } from "../api/api";
 
 function Dashboard() {
   const [url, setUrl] = useState("");
@@ -34,25 +32,12 @@ function Dashboard() {
           throw new Error("Please log in to view your statistics.");
         }
 
-        const response = await fetch(STATS_API_URL, {
+        const data = await apiRequest("/api/v1/dashboard/stats", {
           method: "GET",
           headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json"
+            Authorization: `Bearer ${token}`
           }
         });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          if (response.status === 401 || response.status === 403) {
-            throw new Error("Session expired. Please log in again.");
-          }
-
-          throw new Error(
-            data.message || "Unable to fetch dashboard statistics."
-          );
-        }
 
         setStats({
           totalLinks: data.totalLinks ?? 0,
@@ -93,31 +78,16 @@ function Dashboard() {
         throw new Error("Please log in before shortening a URL.");
       }
 
-      const response = await fetch(API_URL, {
+      const data = await apiRequest("/api/v1/urls", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-          Accept: "application/json"
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
           originalUrl: url.trim()
         })
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        if (response.status === 401 || response.status === 403) {
-          throw new Error(
-            "Your session may have expired. Please log in again."
-          );
-        }
-
-        throw new Error(
-          data.message || "Unable to shorten this URL."
-        );
-      }
 
       const newLink = {
         id: data.shortCode,
