@@ -67,10 +67,6 @@ function Register() {
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || "Registration failed.");
-      }
-
       setMessage("Account created successfully! Redirecting to login...");
       setMessageType("success");
 
