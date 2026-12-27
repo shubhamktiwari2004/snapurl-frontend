@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import "../App.css";
 
-const API_URL = "http://localhost:8081/api/v1/urls";
+const API_URL = "https://d3it8f5px38lpz.cloudfront.net/api/v1/urls";
 
 function Landing() {
   const [url, setUrl] = useState("");
