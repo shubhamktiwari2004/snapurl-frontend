@@ -2,7 +2,8 @@
 import React, { useState } from "react";
 import "../App.css";
 
-const API_URL = "https://d3it8f5px38lpz.cloudfront.net/api/v1/urls";
+import { apiRequest } from "../api/api";
+
 
 function Landing() {
   const [url, setUrl] = useState("");
@@ -37,7 +38,7 @@ function Landing() {
     try {
       setLoading(true);
 
-      const response = await fetch(API_URL, {
+      const response = await apiRequest("/api/v1/urls", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
