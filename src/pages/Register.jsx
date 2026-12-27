@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
 import "../Auth.css";
+import { apiRequest } from "../api/api";
 
 function Register() {
   const navigate = useNavigate();
@@ -52,7 +53,7 @@ function Register() {
     try {
       setLoading(true);
 
-      const response = await fetch("http://localhost:8081/register", {
+      const data = await apiRequest("/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
